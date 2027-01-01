@@ -11,7 +11,7 @@ const PAGES: Item[] = [
   { title: 'Raj Thota, Founder', desc: 'Career, executive and technical expertise, thought leadership', route: '/our-founder', kind: 'Page', keys: 'founder raj thota leadership career fda approvals' },
   { title: 'Who We Work With', desc: 'Emerging biotech, virtual companies, CDMOs, investors and more', route: '/our-partners', kind: 'Page', keys: 'clients organizations partner cdmo investors startups biotech engage how we partner' },
   { title: 'Expertise', desc: 'CMC, process development, project leadership, MS&T, transfer, validation, specialized products, AI', route: '/our-expertise', kind: 'Page', keys: 'expertise cmc scale-up project leadership ms&t technology transfer validation specialized ai due diligence' },
-  { title: 'Services', desc: 'Eight support services and flexible engagement models', route: '/our-services', kind: 'Page', keys: 'services cmc project leadership on-site transfer ppq launch lai ophthalmic lifecycle engagement models' },
+  { title: 'Services', desc: 'Ten support services and flexible engagement models', route: '/our-services', kind: 'Page', keys: 'services cmc project leadership on-site transfer ppq launch lai ophthalmic lifecycle engagement models' },
   { title: 'Insights & Resources', desc: 'White papers, executive guides, playbooks, articles and perspectives', route: '/insights', kind: 'Page', keys: 'insights resources publications white paper guide playbook blog learning series articles' },
   { title: 'Frameworks & Executive Tools', desc: 'Enterprise commercialization framework, framework library, readiness scale', route: '/frameworks', kind: 'Page', keys: 'framework library readiness scale scorecard roadmap inspection governance ai frameworks' },
   { title: 'Contact', desc: 'Request an initial discussion', route: '/contact-us', kind: 'Page', keys: 'contact email phone address discussion form quote' },
@@ -27,6 +27,8 @@ const SERVICES: Item[] = [
   ['Validation, PPQ & Commercial Launch', 'From process understanding to initial commercial supply', '/our-services#svc-6'],
   ['Specialized Product Development & Commercialization', 'Oral, ophthalmic, injectable, LAI and combination products', '/our-services#svc-7'],
   ['Lifecycle Management & Post-Approval Support', 'CPV, post-approval change, supply continuity', '/our-services#svc-8'],
+  ['AI & Digital CMC Transformation', 'Digital thread, enterprise integration, AI-assisted QbD, Digital Twins', '/our-services#svc-9'],
+  ['Technical Due Diligence & Executive Advisory', 'Independent technical assessments for investors, boards and transaction teams', '/our-services#svc-10'],
 ].map(([title, desc, route]) => ({ title, desc, route, kind: 'Service' as const, keys: title + ' ' + desc }));
 const PUBS: Item[] = RESOURCES.map(r => ({ title: r.title, desc: `${r.kind} · ${r.summary}`, route: `/insights/${r.slug}`, kind: 'Publication' as const, keys: r.topics.join(' ') + ' ' + r.takeaways.join(' ') }));
 const INDEX = [...PAGES, ...SERVICES, ...PUBS];

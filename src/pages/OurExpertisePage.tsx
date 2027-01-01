@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Hero, Cta, Arrow, img, NAVY } from '../components/Ui';
 import { AnimateOnScroll } from '../components/AnimateOnScroll';
 
-interface Item { id: string; chip: string; title: string; lead?: string; body: string; image: string; to: string; topic?: string }
+interface Item { id: string; chip: string; title: string; lead?: string; body: string | string[]; image: string; to: string; topic?: string }
 const ITEMS: Item[] = [
   { id: 'cmc', chip: 'CMC & Pharmaceutical Development', title: 'CMC & Pharmaceutical Development', lead: 'Support product and process development with commercialization in mind.', body: 'Focus areas include CMC strategy, formulation development, process development, QbD, risk assessment, DoE strategy, control strategy, scale-up/scale-down, process characterization, development/manufacturing feasibility, clinical-to-commercial planning and regulatory CMC / Module 3 support.', image: 'exp-1', to: '/our-services#svc-1' },
   { id: 'process', chip: 'Process Development, Optimization & Scale-Up', title: 'Process Development, Optimization & Scale-Up', lead: 'Translate laboratory and development knowledge toward robust manufacturing.', body: 'Support process optimization, scale-up strategy, equipment/process understanding, engineering batches, troubleshooting, process characterization and risk reduction before transfer or validation.', image: 'exp-2', to: '/our-services#svc-1' },
@@ -11,7 +11,11 @@ const ITEMS: Item[] = [
   { id: 'transfer', chip: 'Technology Transfer & Manufacturing Readiness', title: 'Technology Transfer & Manufacturing Readiness', body: 'Transfer product knowledge, process understanding, analytical capability, control strategy and manufacturing experience—not just documents. Assess receiving-site fit, equipment/process gaps, knowledge transfer, risk, engineering readiness, training and execution readiness.', image: 'exp-5', to: '/our-services#svc-4' },
   { id: 'validation', chip: 'Validation, Launch & Lifecycle Management', title: 'Validation, Launch & Lifecycle Management', lead: 'Integrate validation strategy with manufacturing and organizational readiness.', body: 'Support PPQ readiness, process validation, technical launch, initial commercial supply, post-approval change, CPV, process improvement and lifecycle transition.', image: 'exp-6', to: '/our-services#svc-6' },
   { id: 'specialized', chip: 'Specialized Products & Delivery Systems', title: 'Specialized Products & Delivery Systems', body: 'Experience includes complex oral and modified-release products, sterile ophthalmic solutions, injectable/long-acting injectable programs and drug-device combination products. Support is tailored to the actual product, process, delivery system and manufacturing environment.', image: 'exp-7', to: '/our-services#svc-7' },
-  { id: 'ai', chip: 'AI, Digital & Technical Due Diligence', title: 'AI, Digital & Technical Due Diligence', body: 'Apply AI, digital twins, MES, analytics and knowledge-management approaches to pharmaceutical workflows; and evaluate product, process, manufacturing, CMC, supply and commercialization risks for business decisions.', image: 'exp-8', to: '/insights', topic: 'AI, Digital Twins & Manufacturing Intelligence' },
+  { id: 'ai', chip: 'AI, Digital Transformation & Technical Due Diligence', title: 'AI, Digital Transformation & Technical Due Diligence', body: [
+    'Bridge pharmaceutical science and digital technology through CMC domain leadership and subject matter expertise. Support digital thread development and enterprise integration across ELN, LIMS, PLM, Recipe Management, RIM, MES, SCADA, CDS, process historians, ERP, ontologies, and Knowledge Graphs.',
+    'Apply AI-assisted QbD, Digital Twins, and advanced analytics to strengthen process understanding, improve knowledge connectivity, identify risks earlier, and enable informed decisions under scientific, Quality, and GMP oversight.',
+    'Provide independent technical due diligence and executive advisory to support investment, manufacturing, commercialization, and strategic business decisions.',
+  ], image: 'exp-8', to: '/insights', topic: 'AI, Digital Twins & Manufacturing Intelligence' },
 ];
 const CHIP_TINTS = ['bg-[#E6F0FF]', 'bg-[#E4F8EC]', 'bg-[#EEE9FF]', 'bg-[#FFF4DC]', 'bg-[#E3F1FB]', 'bg-[#E4F8EC]', 'bg-[#FFE9EC]', 'bg-[#E8F0FF]'];
 
@@ -50,7 +54,7 @@ export const OurExpertisePage: React.FC<{ navigate: (r: string) => void; openCon
                 <span className="mb-2 block h-0.5 w-10 bg-emerald-500" />
                 <h2 className={`text-xl font-black leading-tight sm:text-2xl ${NAVY}`}>{it.title}</h2>
                 {it.lead && <p className={`mt-2 text-sm font-semibold sm:text-base ${NAVY}`}>{it.lead}</p>}
-                <p className="mt-2 text-sm leading-relaxed text-[#27407A] sm:text-base">{it.body}</p>
+                {[it.body].flat().map(p => <p key={p} className="mt-2 text-sm leading-relaxed text-[#27407A] sm:text-base">{p}</p>)}
                 <button onClick={() => learn(it)} className={`group mt-3 inline-flex items-center gap-1.5 text-sm font-extrabold ${NAVY} hover:text-blue-600`}>Learn More <Arrow className="transition-transform group-hover:translate-x-1" /></button>
               </div>
               <img src={img(it.image)} alt={it.title} loading="lazy" className="h-auto w-full rounded-xl shadow-sm" />

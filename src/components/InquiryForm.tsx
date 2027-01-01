@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, CheckCircle2, Copy, Cpu, Factory, FlaskConical, Mail, MoreHorizontal, Repeat, Search, Settings, ShieldCheck, Syringe } from 'lucide-react';
 import { ALL_AREAS, starterFor } from '../data/contactAreas';
 import { COMPANY_DETAILS } from '../data/siteData';
-import { submitInquiry, inquiryText, Inquiry } from '../utils/submitInquiry';
+import { sendInquiry, openInquiryEmail, inquiryText, Inquiry } from '../utils/submitInquiry';
 
 type Key = keyof Inquiry;
 const MAX = 600, MIN = 20;
@@ -56,6 +56,8 @@ export const InquiryForm: React.FC<Props> = ({ showToast, onDone, variant = 'pag
   const d: Inquiry = areas ? { ...d0, areas } : d0;
   const [touched, setTouched] = useState<Partial<Record<Key, boolean>>>({});
   const [sent, setSent] = useState<Inquiry | null>(null);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'failed'>('idle');
+  const honeyRef = useRef<HTMLInputElement>(null);
   const [shake, setShake] = useState(false);
   const taRef = useRef<HTMLTextAreaElement>(null);
 
@@ -78,8 +80,9 @@ export const InquiryForm: React.FC<Props> = ({ showToast, onDone, variant = 'pag
     setTimeout(() => { const t = taRef.current; if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 30);
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'sending') return;
     const bad = keys.find(k => errs[k]);
     if (bad) {
       setTouched({ name: true, company: true, email: true, areas: true, challenge: true });
@@ -89,12 +92,15 @@ export const InquiryForm: React.FC<Props> = ({ showToast, onDone, variant = 'pag
       setTimeout(() => el?.focus?.(), 250);
       return;
     }
-    submitInquiry(d);
+    setStatus('sending');
+    try { await sendInquiry(d, honeyRef.current?.value); }
+    catch (err) { console.error('Inquiry not sent:', err); setStatus('failed'); return; }
+    setStatus('idle');
     setSent(d);
     try { sessionStorage.removeItem(DRAFT); } catch { /* ignore */ }
   };
   const copy = async () => {
-    try { await navigator.clipboard.writeText(inquiryText(sent!)); showToast('Request copied. Paste it into an email to ' + COMPANY_DETAILS.email); }
+    try { await navigator.clipboard.writeText(inquiryText(d)); showToast('Request copied. Paste it into an email to ' + COMPANY_DETAILS.email); }
     catch { showToast('Could not copy automatically. Please email ' + COMPANY_DETAILS.email); }
   };
 
@@ -104,15 +110,12 @@ export const InquiryForm: React.FC<Props> = ({ showToast, onDone, variant = 'pag
         <div className="flex items-start gap-4">
           <span className="anim-pop flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"><CheckCircle2 className="w-7 h-7" /></span>
           <div>
-            <h3 className="font-extrabold text-lg text-[#123B5D]">Almost done: send the email that just opened</h3>
-            <p className="text-sm mt-1 text-[#536B7D]">Your email app should have opened with your request addressed to InnoTech. Press <strong>Send</strong> to complete it, and we will follow up to schedule a confidential discussion.</p>
+            <h3 className="font-extrabold text-lg text-[#123B5D]">Thank you. Your request has been sent</h3>
+            <p className="text-sm mt-1 text-[#536B7D]">We will follow up at <strong className="break-all">{sent.email}</strong> to schedule a confidential discussion.</p>
             <ol className="mt-4 grid sm:grid-cols-3 gap-2 text-xs">
               {['Review', 'Discuss', 'Define'].map((s, i) => <li key={s} className="rounded-lg bg-white border border-emerald-200 px-3 py-2 font-bold text-[#123B5D]"><span className="text-emerald-600 mr-1">{i + 1}</span>{s}</li>)}
             </ol>
-            <p className="text-sm mt-4 text-[#536B7D]">Nothing opened? Copy your request and email it to <a className="font-bold text-blue-700" href={`mailto:${COMPANY_DETAILS.email}`}>{COMPANY_DETAILS.email}</a>.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button onClick={copy} className="inline-flex items-center gap-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-4 py-2"><Copy className="w-4 h-4" /> Copy my request</button>
-              <button onClick={() => submitInquiry(sent)} className="inline-flex items-center gap-2 rounded-md border border-blue-300 text-blue-700 text-sm font-bold px-4 py-2"><Mail className="w-4 h-4" /> Open email again</button>
               <button onClick={() => { setSent(null); setD(empty); onAreasChange?.([]); setTouched({}); onDone?.(); }} className="rounded-md text-sm font-bold px-4 py-2 text-slate-600">{onDone ? 'Close' : 'Send another request'}</button>
             </div>
           </div>
@@ -172,11 +175,21 @@ export const InquiryForm: React.FC<Props> = ({ showToast, onDone, variant = 'pag
       </Field>
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <button type="submit" className={`group inline-flex items-center justify-center gap-2 rounded-md px-8 py-3.5 text-xs font-extrabold uppercase tracking-wide text-white transition-all ${pct === 1 ? 'bg-emerald-600 hover:bg-emerald-700 shadow-lg' : 'bg-[#0B3C8C] hover:bg-[#092f6f]'}`}>
-          Request an Initial Discussion <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+        <button type="submit" disabled={status === 'sending'} className={`disabled:opacity-60 group inline-flex items-center justify-center gap-2 rounded-md px-8 py-3.5 text-xs font-extrabold uppercase tracking-wide text-white transition-all ${pct === 1 ? 'bg-emerald-600 hover:bg-emerald-700 shadow-lg' : 'bg-[#0B3C8C] hover:bg-[#092f6f]'}`}>
+          {status === 'sending' ? 'Sending…' : <>Request an Initial Discussion <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" /></>}
         </button>
         {pct < 1 && <span className="text-xs text-slate-500">{keys.length - done} more to go</span>}
       </div>
+      <input ref={honeyRef} type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+      {status === 'failed' && (
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-[#123B5D]">
+          <p><strong>Your request was not sent.</strong> Please try again, or email it to <a className="font-bold text-blue-700 break-all" href={`mailto:${COMPANY_DETAILS.email}`}>{COMPANY_DETAILS.email}</a>.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => openInquiryEmail(d)} className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700"><Mail className="h-4 w-4" /> Open in my email app</button>
+            <button type="button" onClick={copy} className="inline-flex items-center gap-2 rounded-md border border-blue-300 px-4 py-2 font-bold text-blue-700"><Copy className="h-4 w-4" /> Copy my request</button>
+          </div>
+        </div>
+      )}
       <p className="text-xs bg-[#F5FAFE] border border-[#D7EAF7] rounded-md p-3">Please do not submit confidential, proprietary, unpublished technical, clinical, regulatory, formulation, process, or manufacturing information through this website form. A high-level description is sufficient for the initial discussion. Appropriate confidentiality arrangements can be established before substantive proprietary information is exchanged.</p>
     </form>
   );

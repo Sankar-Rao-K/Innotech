@@ -27,7 +27,7 @@ export const BlogDetailPage: React.FC<Props> = ({ slug, navigate, openConsultati
     <div className="bg-white font-sans text-[#27407A]">
       <section className="bg-gradient-to-br from-[#08224D] via-[#0A2463] to-[#0F4C8A] text-white">
         <div className={`mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:px-8 lg:py-14 ${r.style === 'book' ? 'md:grid-cols-[220px_1fr]' : 'md:grid-cols-[360px_1fr]'}`}>
-          <img src={img(r.image)} alt={r.style === 'book' ? `Cover of ${r.title}` : ''} className={`mx-auto w-full rounded-lg border border-white/20 shadow-2xl ${r.style === 'book' ? 'h-auto max-w-[220px] bg-[#EEF4FB] md:max-w-none' : 'aspect-[16/10] max-w-md object-cover'}`} />
+          <img src={img(r.image)} alt={r.style === 'book' ? `Cover of ${r.title}` : ''} className={`mx-auto w-full rounded-lg border border-white/20 shadow-2xl ${r.style === 'book' ? 'h-auto max-w-[220px] bg-[#EEF4FB] md:max-w-none' : `${r.square ? 'aspect-square max-w-sm' : 'aspect-[16/10] max-w-md'} object-cover`}`} />
           <div>
             <button onClick={() => navigate('/insights')} className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold text-blue-200 hover:text-white"><ArrowLeft className="h-3.5 w-3.5" /> Insights &amp; Resources</button>
             <p className="text-[11px] font-extrabold uppercase tracking-widest text-emerald-300">{r.kind}</p>
